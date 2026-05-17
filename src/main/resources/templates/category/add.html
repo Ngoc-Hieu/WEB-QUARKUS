@@ -1,0 +1,144 @@
+{@quarkus.haui.dto.CategoryDto categoryDto}
+{@java.util.Map<String , String> errors}
+    {@java.lang.String title}
+
+
+
+
+    <!DOCTYPE html>
+    <html lang="vi">
+
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="Responsive Admin &amp; Dashboard Template based on Bootstrap 5">
+        <meta name="author" content="AdminKit">
+        <meta name="keywords"
+            content="adminkit, bootstrap, bootstrap 5, admin, dashboard, template, responsive, css, sass, html, theme, front-end, ui kit, web">
+
+        <link rel="preconnect" href="https://fonts.gstatic.com">
+        <link rel="shortcut icon" href="/img/icons/icon-48x48.png" />
+        <link rel="canonical" href="/admin/blank" />
+
+        <title>{title ?: 'Trang quản trị'}</title>
+
+        <!-- Các file CSS (Sử dụng đường dẫn tuyệt đối từ root) -->
+        <link href="/css/app.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+        <link href="/assets/extra-libs/c3/c3.min.css" rel="stylesheet">
+        <link href="/assets/libs/chartist/dist/chartist.min.css" rel="stylesheet">
+        <link href="/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.css" rel="stylesheet" />
+        <link href="/dist/css/style.min.css" rel="stylesheet">
+        <link href="/dist/css/simplePagination.css" rel="stylesheet">
+        <link href="/scss/style.scss" rel="stylesheet">
+        <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+        <link rel="stylesheet" href="/assets/css/style.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    </head>
+
+    <body>
+        <div class="wrapper">
+
+            <!-- SIDEBAR -->
+            {#include layout/sidebar /}
+
+            <div class="main">
+
+
+                <!-- MAIN CONTENT -->
+                <main class="content">
+                    <div class="container-fluid p-0">
+                        <h2 class="page-title text-truncate text-dark font-weight-medium mb-3">
+                            Thêm danh mục sản phẩm
+                        </h2>
+
+
+
+                        <div class="card">
+                            <div class="card-body">
+
+                                <form action="/admin/category/add/save" method="post">
+
+
+
+                                    <!-- Ô nhập: Tên danh mục -->
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold" for="name">Tên danh mục <span
+                                                class="text-danger">*</span></label>
+                                        <input type="text"
+                                            class="form-control {#if errors.containsKey('name')}is-invalid{/if}"
+                                            id="name" name="name" placeholder="Ví dụ: Thuốc giảm đau"
+                                            value="{categoryDto.name ?: ''}">
+
+                                        {#if errors.containsKey('name')}
+                                        <div class="invalid-feedback fw-bold">
+                                            {errors.get('name')}
+                                        </div>
+                                        {/if}
+                                    </div>
+
+                                    <!-- Ô nhập: Mô tả -->
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold" for="description">Mô tả</label>
+                                        <textarea
+                                            class="form-control {#if errors.containsKey('description')}is-invalid{/if}"
+                                            id="description" name="description" rows="4"
+                                            placeholder="Nhập mô tả chi tiết cho danh mục này...">{categoryDto.description ?: ''}</textarea>
+
+                                        {#if errors.containsKey('description')}
+                                        <div class="invalid-feedback fw-bold">
+                                            {errors.get('description')}
+                                        </div>
+                                        {/if}
+                                    </div>
+
+                                    <!-- Nút gạt: Trạng thái -->
+                                    <div class="mb-4">
+                                        <!-- Sử dụng form-switch của Bootstrap 5 để làm nút gạt đẹp mắt -->
+                                        <div class="form-check form-switch fs-5">
+                                            <!-- Mặc định checkbox trả về 'on' nếu được check. Trong DTO sẽ map thành boolean true/false -->
+                                            <!-- Bổ sung thêm value="true" -->
+                                            <input class="form-check-input" type="checkbox" id="active" name="active"
+                                                value="true" {#if categoryDto.active}checked{/if}>
+                                            <label class="form-check-label ms-2" for="active"
+                                                style="font-size: 0.9rem; margin-top: 5px;">Đang hoạt động</label>
+                                        </div>
+                                    </div>
+
+                                    <hr>
+
+                                    <!-- Nút Submit -->
+                                    <div class="mt-4">
+                                        <a href="/admin/category" class="btn btn-secondary">
+                                            <i class="align-middle me-1" data-feather="arrow-left"></i> Quay lại
+                                        </a>
+                                        <button type="submit" class="btn btn-primary ms-2">
+                                            <i class="align-middle me-1" data-feather="save"></i> Lưu danh mục
+                                        </button>
+                                    </div>
+                                </form>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- FOOTER -->
+                {#include layout/footer /}
+            </div>
+        </div>
+
+        <!-- CÁC FILE SCRIPT -->
+        <script src="/js/app.js"></script>
+        <script src="/assets/extra-libs/c3/d3.min.js"></script>
+        <script src="/assets/extra-libs/c3/c3.min.js"></script>
+        <script src="/assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js"></script>
+        <script src="/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.min.js"></script>
+        <script src="/assets/extra-libs/jvector/jquery-jvectormap-world-mill-en.js"></script>
+        <script src="/dist/js/pages/dashboards/dashboard1.min.js"></script>
+    </body>
+
+    </html>

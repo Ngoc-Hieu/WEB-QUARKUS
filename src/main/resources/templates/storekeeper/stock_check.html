@@ -1,0 +1,465 @@
+{@java.util.List<quarkus.haui.dto.InventoryReportDto> checkList}
+    {@java.lang.Boolean success}
+    {@java.lang.Integer updatedCount}
+    {@java.lang.String error}
+
+    <!DOCTYPE html>
+    <html lang="vi">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <title>Nhân viên kho – Kiểm kê định kỳ</title>
+        <link href="/css/app.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet">
+        <link href="/dist/css/style.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <style>
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+
+            th {
+                white-space: nowrap;
+                font-size: .82rem;
+            }
+
+            td {
+                font-size: .84rem;
+                vertical-align: middle;
+            }
+
+            .diff-plus {
+                color: #198754;
+                font-weight: 600;
+            }
+
+            .diff-minus {
+                color: #dc3545;
+                font-weight: 600;
+            }
+
+            .diff-zero {
+                color: #6c757d;
+            }
+
+            .row-changed {
+                background: #fff8e1 !important;
+            }
+
+            .qty-input {
+                width: 80px;
+                text-align: center;
+            }
+
+            .note-input {
+                min-width: 140px;
+                font-size: .8rem;
+            }
+
+            .step-indicator {
+                display: flex;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .step {
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                color: #adb5bd;
+                font-size: .88rem;
+            }
+
+            .step.active {
+                color: #0d6efd;
+                font-weight: 600;
+            }
+
+            .step.done {
+                color: #198754;
+            }
+
+            .step-num {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: .8rem;
+                font-weight: 700;
+                background: #e9ecef;
+                color: #495057;
+            }
+
+            .step.active .step-num {
+                background: #0d6efd;
+                color: #fff;
+            }
+
+            .step.done .step-num {
+                background: #198754;
+                color: #fff;
+            }
+
+            .sticky-bar {
+                position: sticky;
+                bottom: 0;
+                background: #fff;
+                border-top: 1px solid #dee2e6;
+                padding: 12px 16px;
+                z-index: 100;
+                box-shadow: 0 -2px 12px rgba(0, 0, 0, .08);
+            }
+
+            @media print {
+                .no-print {
+                    display: none !important;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="wrapper">
+            {#include layout/sidebar /}
+            <div class="main">
+                <main class="content">
+                    <div class="container-fluid p-0">
+
+                        <!-- ===== HEADER ===== -->
+                        <div class="d-flex align-items-center justify-content-between mb-3 no-print">
+                            <div>
+                                <h2 class="mb-0">Kiểm kê định kỳ
+                                </h2>
+                                <small class="text-muted">Đếm và đối chiếu số lượng thực tế với hệ thống</small>
+                            </div>
+                            <a href="/storekeeper/report" class="btn btn-outline-primary btn-sm no-print">
+                               Xem Báo cáo Tồn kho
+                            </a>
+                        </div>
+
+                        <!-- ===== STEP INDICATOR ===== -->
+                        <div class="step-indicator no-print">
+                            <div class="step {#if !success}active{#else}done{/if}">
+                                <div class="step-num">{#if success}<i class="bi bi-check"></i>{#else}1{/if}</div>
+                                <span>Nhập số lượng thực đếm</span>
+                            </div>
+                            <i class="bi bi-arrow-right text-muted"></i>
+                            <div class="step {#if success}active{/if}">
+                                <div class="step-num">2</div>
+                                <span>Xác nhận & lưu kết quả</span>
+                            </div>
+                            <i class="bi bi-arrow-right text-muted"></i>
+                            <div class="step">
+                                <div class="step-num">3</div>
+                                <span>Hệ thống cập nhật tồn kho</span>
+                            </div>
+                        </div>
+
+                        <!-- ===== THÔNG BÁO ===== -->
+                        {#if success}
+                        <div class="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+                            <i class="bi bi-check-circle-fill fs-5"></i>
+                            <div>
+                                <strong>Kiểm kê hoàn tất!</strong>
+                                Đã cập nhật <strong>{updatedCount}</strong> mặt hàng vào hệ thống.
+                                <a href="/storekeeper/report" class="ms-2">→ Xem báo cáo tồn kho</a>
+                            </div>
+                        </div>
+                        {/if}
+
+                        {#if error}
+                        <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                            <div>{error}</div>
+                        </div>
+                        {/if}
+
+                        <!-- ===== HƯỚNG DẪN ===== -->
+                        <div class="alert alert-info alert-dismissible fade show py-2 mb-3 no-print" role="alert">
+                            
+                            <strong>Hướng dẫn:</strong> Điền số lượng thực tế đếm được vào cột "Thực tế".
+                            Hệ thống sẽ tự tính chênh lệch. Nhấn <strong>Lưu kết quả kiểm kê</strong> khi hoàn tất.
+                            <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <!-- ===== THANH TÌM KIẾM ===== -->
+                        <div class="card mb-3 no-print">
+                            <div class="card-body py-2">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-4">
+                                        <input type="text" id="quickSearch" class="form-control form-control-sm"
+                                            placeholder="  Lọc nhanh tên / mã thuốc...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select id="filterStatus" class="form-select form-select-sm">
+                                            <option value="">-- Lọc theo trạng thái TK --</option>
+                                            <option value="LOW">⚠ Tồn kho thấp</option>
+                                            <option value="EXCESS">↑ Tồn kho cao</option>
+                                            <option value="OK">✓ Bình thường</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="clearFilters()">
+                                           Xóa lọc
+                                        </button>
+                                    </div>
+                                    <div class="col-auto ms-auto">
+                                        <span class="badge bg-secondary" id="rowCount">{checkList.size} mặt hàng</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== FORM KIỂM KÊ ===== -->
+                        <form method="post" action="/storekeeper/stock-check/save" id="stockCheckForm">
+                            <div class="card">
+                                <div class="card-header fw-semibold">
+                                    Danh sách kiểm kê
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover table-bordered align-middle mb-0"
+                                            id="checkTable">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th class="text-center" style="width:50px">No.</th>
+                                                    <th>Mã thuốc</th>
+                                                    <th>Tên thuốc</th>
+                                                    <th>Danh mục</th>
+                                                    <th class="text-center">Hạn dùng</th>
+                                                    <th class="text-center" style="width:100px">Tồn HT</th>
+                                                    <th class="text-center" style="width:110px">
+                                                        Thực tế <span class="text-danger">*</span>
+                                                    </th>
+                                                    <th class="text-center" style="width:90px">Chênh lệch</th>
+                                                    <th style="width:200px">Ghi chú</th>
+                                                    <th class="text-center no-print" data-stock="">TK</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="checkBody">
+                                                {#if checkList.isEmpty}
+                                                <tr>
+                                                    <td colspan="10" class="text-center py-5 text-muted">
+                                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                                        Không có dữ liệu tồn kho
+                                                    </td>
+                                                </tr>
+                                                {#else}
+                                                {#for item in checkList}
+                                                <tr data-stock="{item.stockStatus}" data-name="{item.medicineName}"
+                                                    data-code="{item.medicineCode}">
+                                                    <!-- Hidden fields -->
+                                                    <input type="hidden" name="inventoryIds" value="{item.inventoryId}">
+                                                    <input type="hidden" name="medicineIds" value="{item.medicineId}">
+                                                    <input type="hidden" name="systemQtys" value="{item.quantity}">
+
+                                                    <td class="text-center text-muted">{item_count}</td>
+                                                    <td><code class="small">{item.medicineCode}</code></td>
+                                                    <td>
+                                                        <span class="fw-semibold">{item.medicineName}</span>
+                                                        <br><small class="text-muted">{item.medicineForm ?: ''}</small>
+                                                    </td>
+                                                    <td class="small text-muted">{item.categoryName ?: '—'}</td>
+                                                    <td class="text-center small">
+                                                        {#if item.expiryDate}
+                                                        <span
+                                                            class="{#if item.expiryStatus == 'EXPIRED'}text-danger{#else if item.expiryStatus == 'EXPIRING_SOON'}text-warning{#else}text-muted{/if}">
+                                                            {item.expiryDate}
+                                                        </span>
+                                                        {#else}—{/if}
+                                                    </td>
+                                                    <td class="text-center fw-bold system-qty">{item.quantity ?: 0}</td>
+                                                    <td class="text-center">
+                                                        <input type="number" name="actualQtys"
+                                                            class="form-control form-control-sm qty-input actual-qty"
+                                                            min="0" placeholder="—" value=""
+                                                            data-system="{item.quantity ?: 0}" required>
+                                                    </td>
+                                                    <td class="text-center diff-cell fw-semibold diff-zero">—</td>
+                                                    <td>
+                                                        <input type="text" name="notes"
+                                                            class="form-control form-control-sm note-input"
+                                                            placeholder="Lý do chênh lệch...">
+                                                    </td>
+                                                    <td class="text-center no-print">
+                                                        {#if item.stockStatus == 'LOW'}
+                                                        <span class="badge bg-warning text-dark">Thấp</span>
+                                                        {#else if item.stockStatus == 'EXCESS'}
+                                                        <span class="badge bg-info">Cao</span>
+                                                        {#else}
+                                                        <span class="badge bg-success">OK</span>
+                                                        {/if}
+                                                    </td>
+                                                </tr>
+                                                {/for}
+                                                {/if}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ===== STICKY SUBMIT BAR ===== -->
+                            {#if !checkList.isEmpty}
+                            <div class="sticky-bar no-print">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <span class="text-muted small">
+                                           
+                                            Đã nhập: <strong id="filledCount">0</strong> / {checkList.size}
+                                        </span>
+                                        <span class="text-muted small">
+                                          
+                                            Chênh lệch: <strong id="diffCount" class="text-danger">0</strong> mặt hàng
+                                        </span>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                            onclick="autoFillSystem()"
+                                            title="Điền số lượng hệ thống vào tất cả ô Thực tế">
+                                            Điền theo HT
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                            onclick="clearAll()">
+                                            Xóa tất cả
+                                        </button>
+                                        <button type="submit" class="btn btn-success btn-sm px-4"
+                                            onclick="return confirmSubmit()">
+                                            Lưu kết quả kiểm kê
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            {/if}
+                        </form>
+
+                    </div><!-- end container -->
+                </main>
+            </div><!-- end .main -->
+        </div><!-- end .wrapper -->
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            // ---- DIFF CALCULATION ----
+            function updateDiff(input) {
+                const systemQty = parseInt(input.dataset.system) || 0;
+                const actualQty = input.value !== '' ? parseInt(input.value) : null;
+                const td = input.closest('tr').querySelector('.diff-cell');
+                const tr = input.closest('tr');
+
+                if (actualQty === null) {
+                    td.textContent = '—';
+                    td.className = 'text-center diff-cell fw-semibold diff-zero';
+                    tr.classList.remove('row-changed');
+                    return;
+                }
+
+                const diff = actualQty - systemQty;
+                if (diff > 0) {
+                    td.textContent = '+' + diff;
+                    td.className = 'text-center diff-cell fw-semibold diff-plus';
+                } else if (diff < 0) {
+                    td.textContent = diff;
+                    td.className = 'text-center diff-cell fw-semibold diff-minus';
+                } else {
+                    td.textContent = '0';
+                    td.className = 'text-center diff-cell fw-semibold diff-zero';
+                }
+
+                tr.classList.toggle('row-changed', diff !== 0);
+                updateStats();
+            }
+
+            // ---- STATS BAR ----
+            function updateStats() {
+                const inputs = document.querySelectorAll('.actual-qty');
+                let filled = 0, diffCount = 0;
+                inputs.forEach(inp => {
+                    if (inp.value !== '') {
+                        filled++;
+                        const sys = parseInt(inp.dataset.system) || 0;
+                        const actual = parseInt(inp.value);
+                        if (actual !== sys) diffCount++;
+                    }
+                });
+                document.getElementById('filledCount').textContent = filled;
+                document.getElementById('diffCount').textContent = diffCount;
+            }
+
+            // ---- AUTO FILL ----
+            function autoFillSystem() {
+                document.querySelectorAll('.actual-qty').forEach(inp => {
+                    if (inp.value === '') {
+                        inp.value = inp.dataset.system;
+                        updateDiff(inp);
+                    }
+                });
+            }
+
+            function clearAll() {
+                if (!confirm('Xóa tất cả số lượng đã nhập?')) return;
+                document.querySelectorAll('.actual-qty').forEach(inp => {
+                    inp.value = '';
+                    updateDiff(inp);
+                });
+            }
+
+            // ---- CONFIRM SUBMIT ----
+            function confirmSubmit() {
+                const inputs = document.querySelectorAll('.actual-qty');
+                const empty = Array.from(inputs).filter(i => i.value === '').length;
+                if (empty > 0) {
+                    return confirm('Còn ' + empty + ' mặt hàng chưa nhập số thực tế. Tiếp tục lưu?');
+                }
+                return confirm('Xác nhận lưu kết quả kiểm kê? Tồn kho hệ thống sẽ được cập nhật theo số thực tế.');
+            }
+
+            // ---- QUICK SEARCH ----
+            document.getElementById('quickSearch').addEventListener('input', applyFilters);
+            document.getElementById('filterStatus').addEventListener('change', applyFilters);
+
+            function applyFilters() {
+                const kw = document.getElementById('quickSearch').value.toLowerCase();
+                const status = document.getElementById('filterStatus').value;
+                let visible = 0;
+                document.querySelectorAll('#checkBody tr[data-stock]').forEach(tr => {
+                    const matchKw = !kw || tr.dataset.name.toLowerCase().includes(kw) || tr.dataset.code.toLowerCase().includes(kw);
+                    const matchStatus = !status || tr.dataset.stock === status;
+                    const show = matchKw && matchStatus;
+                    tr.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+                document.getElementById('rowCount').textContent = visible + ' mặt hàng';
+            }
+
+            function clearFilters() {
+                document.getElementById('quickSearch').value = '';
+                document.getElementById('filterStatus').value = '';
+                applyFilters();
+            }
+
+            // ---- BIND EVENTS ----
+            document.querySelectorAll('.actual-qty').forEach(inp => {
+                inp.addEventListener('input', () => updateDiff(inp));
+                inp.addEventListener('change', () => updateDiff(inp));
+            });
+
+            // Scroll lên đầu nếu có thông báo thành công
+            {#if success}
+            window.scrollTo(0, 0);
+            {/if}
+
+        
+        </script>
+        <script src="https://unpkg.com/feather-icons"></script>
+        <script>
+            feather.replace();
+        </script>
+    </body>
+
+    </html>

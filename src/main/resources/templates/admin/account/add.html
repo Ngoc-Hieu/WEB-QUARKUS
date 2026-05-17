@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title ?: 'Trang quản trị'}</title>
+    <link href="/css/app.css" rel="stylesheet">
+    <link href="/dist/css/style.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        {#include layout/sidebar /}
+        <div class="main">
+            <main class="content">
+                <div class="container-fluid p-0">
+
+                    <h2 class="page-title text-dark mb-3">Thêm tài khoản</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="post" action="/admin/accounts/add">
+                                {#if dto.userId}<input type="hidden" name="userId" value="{dto.userId}">{/if}
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Email <span
+                                                class="text-danger">*</span></label>
+                                        <input type="email" name="email"
+                                            class="form-control {#if errors.containsKey('email')}is-invalid{/if}"
+                                            value="{dto.email ?: ''}">
+                                        {#if errors.containsKey('email')}<div class="invalid-feedback">
+                                            {errors.get('email')}</div>{/if}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Họ tên</label>
+                                        <input name="fullName" class="form-control" value="{dto.fullName ?: ''}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Số điện thoại</label>
+                                        <input name="phone" class="form-control" value="{dto.phone ?: ''}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Vai trò <span
+                                                class="text-danger">*</span></label>
+                                        <select name="roleId"
+                                            class="form-select {#if errors.containsKey('roleId')}is-invalid{/if}">
+                                            <option value="">-- Chọn vai trò --</option>
+                                            {#for role in roles}
+                                            <option value="{role.roleId}" {#if dto.roleId == role.roleId}selected{/if}>
+                                                {role.displayName} ({role.name})</option>
+                                            {/for}
+                                        </select>
+                                        {#if errors.containsKey('roleId')}<div class="invalid-feedback">
+                                            {errors.get('roleId')}</div>{/if}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Mật khẩu {#if !dto.userId}<span
+                                                class="text-danger">*</span>{/if}</label>
+                                        <input type="password" name="password"
+                                            class="form-control {#if errors.containsKey('password')}is-invalid{/if}"
+                                            placeholder="Tối thiểu 6 ký tự">
+                                        {#if errors.containsKey('password')}<div class="invalid-feedback">
+                                            {errors.get('password')}</div>{/if}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Xác nhận mật khẩu</label>
+                                        <input type="password" name="confirmPassword"
+                                            class="form-control {#if errors.containsKey('confirmPassword')}is-invalid{/if}">
+                                        {#if errors.containsKey('confirmPassword')}<div class="invalid-feedback">
+                                            {errors.get('confirmPassword')}</div>{/if}
+                                    </div>
+                                </div>
+                                <div class="form-check form-switch mb-4">
+                                    <input class="form-check-input" type="checkbox" name="isActive" id="isActive"
+                                        value="true" {#if dto.isActive == null || dto.isActive}checked{/if}>
+                                    <label class="form-check-label" for="isActive">Đang hoạt động</label>
+                                </div>
+                                <a href="/admin/accounts" class="btn btn-secondary">Quay lại</a>
+                                <button class="btn btn-primary" type="submit">Lưu</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+            {#include layout/footer /}
+        </div>
+    </div>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>

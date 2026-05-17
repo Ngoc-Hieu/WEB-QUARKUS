@@ -1,0 +1,434 @@
+{@quarkus.haui.dto.InventoryReportSummaryDto summary}
+{@java.util.List<quarkus.haui.dto.InventoryReportDto> items}
+
+    <!DOCTYPE html>
+    <html lang="vi">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <title>Nhân viên kho – Báo cáo Tồn kho</title>
+        <link href="/css/app.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet">
+        <link href="/dist/css/style.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <style>
+            :root {
+                --color-low: #fff3cd;
+                --color-low-bd: #ffc107;
+                --color-excess: #d1ecf1;
+                --color-excess-bd: #17a2b8;
+                --color-expired: #f8d7da;
+                --color-exp-bd: #dc3545;
+                --color-soon: #ffeeba;
+                --color-soon-bd: #fd7e14;
+            }
+
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+
+            .stat-card {
+                border-radius: 12px;
+                border: none;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+                transition: transform .15s;
+            }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+            .stat-icon {
+                width: 52px;
+                height: 52px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.4rem;
+            }
+
+            .badge-low {
+                background: var(--color-low);
+                border-left: 4px solid var(--color-low-bd);
+            }
+
+            .badge-excess {
+                background: var(--color-excess);
+                border-left: 4px solid var(--color-excess-bd);
+            }
+
+            .badge-expired {
+                background: var(--color-expired);
+                border-left: 4px solid var(--color-exp-bd);
+            }
+
+            .badge-soon {
+                background: var(--color-soon);
+                border-left: 4px solid var(--color-soon-bd);
+            }
+
+            .row-low {
+                background: var(--color-low) !important;
+            }
+
+            .row-excess {
+                background: var(--color-excess) !important;
+            }
+
+            .row-expired {
+                background: var(--color-expired) !important;
+            }
+
+            .row-soon {
+                background: var(--color-soon) !important;
+            }
+
+            .stock-bar {
+                height: 8px;
+                border-radius: 4px;
+                background: #e9ecef;
+                overflow: hidden;
+            }
+
+            .stock-bar-fill {
+                height: 100%;
+                border-radius: 4px;
+                transition: width .4s;
+            }
+
+            .filter-active {
+                font-weight: 600;
+                text-decoration: underline;
+            }
+
+            th {
+                white-space: nowrap;
+                font-size: .82rem;
+            }
+
+            td {
+                font-size: .84rem;
+                vertical-align: middle;
+            }
+
+            .table-hover tbody tr:hover {
+                filter: brightness(.97);
+            }
+
+            @media print {
+                .no-print {
+                    display: none !important;
+                }
+
+                .card {
+                    box-shadow: none !important;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="wrapper">
+            {#include layout/sidebar /}
+            <div class="main">
+                <main class="content">
+                    <div class="container-fluid p-0">
+
+                        <!-- ===== HEADER ===== -->
+                        <div class="d-flex align-items-center justify-content-between mb-3 no-print">
+                            <div>
+                                <h2 class="mb-0">Báo cáo Tồn kho
+                                </h2>
+                                <small class="text-muted">Ngày báo cáo: {summary.reportDate}</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="/storekeeper/stock-check" class="btn btn-success btn-sm">
+                                    Kiểm kê định kỳ
+                                </a>
+                                <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                                    In báo cáo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ===== STAT CARDS ===== -->
+                        <div class="row g-3 mb-4 no-print">
+                            <div class="col-6 col-md-3">
+                                <div class="card stat-card h-100">
+                                    <div class="card-body d-flex align-items-center gap-3">
+                                       
+                                        <div>
+                                            <div class="text-muted small">Tổng mặt hàng</div>
+                                            <div class="fw-bold fs-4">{summary.totalItems}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card stat-card h-100 cursor-pointer"
+                                    onclick="setFilter('stockFilter','low')">
+                                    <div class="card-body d-flex align-items-center gap-3">
+                                        
+                                        <div>
+                                            <div class="text-muted small">Tồn kho thấp</div>
+                                            <div class="fw-bold fs-4 text-warning">{summary.lowStockCount}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card stat-card h-100 cursor-pointer"
+                                    onclick="setFilter('expiryFilter','expiring')">
+                                    <div class="card-body d-flex align-items-center gap-3">
+                                        
+                                       <div>
+                                            <div class="text-muted small">Sắp / Đã hết hạn</div>
+                                            <div class="fw-bold fs-4 text-danger">
+                                                {summary.totalExpiryWarning}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card stat-card h-100">
+                                    <div class="card-body d-flex align-items-center gap-3">
+                                       
+                                        <div>
+                                            <div class="text-muted small">Tổng giá trị TK</div>
+                                            <div class="fw-bold fs-5 text-success">
+                                                {#if summary.totalInventoryValue}
+                                                {summary.totalInventoryValue} ₫
+                                                {#else}0 ₫{/if}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== BỘ LỌC ===== -->
+                        <div class="card mb-3 no-print">
+                            <div class="card-body">
+                                <form id="filterForm" method="get" action="/storekeeper/report"
+                                    class="row g-2 align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold mb-1">Tên / Mã thuốc</label>
+                                        <input type="text" name="keyword" class="form-control form-control-sm"
+                                            placeholder="Nhập tên hoặc mã thuốc..." value="{summary.keyword ?: ''}">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold mb-1">Tồn kho</label>
+                                        <select name="stockFilter" id="stockFilter" class="form-select form-select-sm">
+                                            <option value="all" {#if summary.stockFilter == 'all' }selected{/if}>Tất cả
+                                            </option>
+                                            <option value="low" {#if summary.stockFilter == 'low' }selected{/if}>⚠ Tồn kho
+                                                thấp</option>
+                                            <option value="excess" {#if summary.stockFilter == 'excess' }selected{/if}>
+                                                Tồn kho cao</option>
+                                            <option value="ok" {#if summary.stockFilter == 'ok' }selected{/if}>✓ Bình
+                                                thường</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold mb-1">Hạn dùng</label>
+                                        <select name="expiryFilter" id="expiryFilter"
+                                            class="form-select form-select-sm">
+                                            <option value="all" {#if summary.expiryFilter == 'all' }selected{/if}>Tất cả
+                                            </option>
+                                            <option value="expired" {#if summary.expiryFilter == 'expired' }selected{/if}>
+                                                 Đã hết hạn</option>
+                                            <option value="expiring" {#if summary.expiryFilter == 'expiring'
+                                                }selected{/if}> Sắp hết hạn</option>
+                                            <option value="ok" {#if summary.expiryFilter == 'ok' }selected{/if}>✓ Còn hạn
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold mb-1">Cảnh báo trước (ngày)</label>
+                                        <input type="number" name="alertDays" class="form-control form-control-sm"
+                                            min="1" max="365" value="{summary.alertDays ?: 30}" placeholder="30">
+                                    </div>
+                                    <div class="col-md-3 d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                                            <i class="bi bi-search me-1"></i>Lọc
+                                        </button>
+                                        <a href="/storekeeper/report" class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- ===== BẢNG DỮ LIỆU ===== -->
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">
+                                   
+                                    Chi tiết tồn kho
+                                    <span class="badge bg-secondary ms-2">{items.size} mục</span>
+                                </span>
+                                <div class="d-flex gap-2 no-print">
+                                    <span class="badge badge-low p-2"> Thấp</span>
+                                    <span class="badge badge-excess p-2">Cao</span>
+                                    <span class="badge badge-expired p-2"> Hết hạn</span>
+                                    <span class="badge badge-soon p-2"> Sắp HH</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-bordered align-middle mb-0" id="reportTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="text-center" style="width:50px">No.</th>
+                                                <th>Mã thuốc</th>
+                                                <th>Tên thuốc</th>
+                                                <th>Dạng bào chế</th>
+                                                <th>Danh mục</th>
+                                                <th class="text-center">Tồn kho</th>
+                                                <th class="text-center">Min</th>
+                                                <th class="text-center">Max</th>
+                                                <th class="text-center">% Ngưỡng</th>
+                                                <th class="text-center">Hạn dùng</th>
+                                                <th class="text-end">Đơn giá</th>
+                                                <th class="text-end">Tổng giá trị</th>
+                                                <th class="text-center">Cập nhật</th>
+                                                <th>Ghi chú</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {#if items.isEmpty}
+                                            <tr>
+                                                <td colspan="14" class="text-center py-5 text-muted">
+                                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                                    Không có dữ liệu phù hợp với bộ lọc
+                                                </td>
+                                            </tr>
+                                            {#else}
+                                            {#for item in items}
+                                            <tr class="
+                                        {#if item.expiryStatus == 'EXPIRED'}row-expired
+                                        {#else if item.expiryStatus == 'EXPIRING_SOON'}row-soon
+                                        {#else if item.stockStatus == 'LOW'}row-low
+                                        {#else if item.stockStatus == 'EXCESS'}row-excess
+                                        {/if}
+                                    ">
+                                                <td class="text-center text-muted">{item_count}</td>
+                                                <td><code class="small">{item.medicineCode}</code></td>
+                                                <td>
+                                                    <span class="fw-semibold">{item.medicineName}</span>
+                                                    {#if item.stockStatus == 'LOW'}
+                                                    <span class="badge bg-warning text-dark ms-1"
+                                                        title="Tồn kho thấp">⚠</span>
+                                                    {#else if item.stockStatus == 'EXCESS'}
+                                                    <span class="badge bg-info ms-1"
+                                                        title="Tồn kho vượt ngưỡng">↑</span>
+                                                    {/if}
+                                                    {#if item.expiryStatus == 'EXPIRED'}
+                                                    <span class="badge bg-danger ms-1">Hết hạn</span>
+                                                    {#else if item.expiryStatus == 'EXPIRING_SOON'}
+                                                    <span class="badge bg-warning text-dark ms-1">Sắp HH</span>
+                                                    {/if}
+                                                </td>
+                                                <td class="text-muted small">{item.medicineForm ?: '—'}</td>
+                                                <td class="small">{item.categoryName ?: '—'}</td>
+                                                <td class="text-center fw-bold fs-6">
+                                                    {#if item.stockStatus == 'LOW'}
+                                                    <span class="text-warning">{item.quantity}</span>
+                                                    {#else if item.stockStatus == 'EXCESS'}
+                                                    <span class="text-info">{item.quantity}</span>
+                                                    {#else}
+                                                    {item.quantity}
+                                                    {/if}
+                                                </td>
+                                                <td class="text-center text-muted small">{item.minThreshold ?: '—'}</td>
+                                                <td class="text-center text-muted small">{item.maxThreshold ?: '—'}</td>
+                                                <td class="text-center" style="min-width:90px">
+                                                    {#if item.minThreshold != null && item.minThreshold > 0}
+                                                    {#let pct = item.stockPercent}
+                                                    <div class="stock-bar">
+                                                        <div class="stock-bar-fill {#if pct < 100}bg-warning{#else if pct > 150}bg-info{#else}bg-success{/if}"
+                                                            style="width:{#if pct > 200}100{#else}{pct}{/if}%"></div>
+                                                    </div>
+                                                    <small class="text-muted">{pct}%</small>
+                                                    {/let}
+                                                    {#else}—{/if}
+                                                </td>
+                                                <td class="text-center small">
+                                                    {#if item.expiryDate}
+                                                    <span
+                                                        class="{#if item.expiryStatus == 'EXPIRED'}text-danger fw-bold{#else if item.expiryStatus == 'EXPIRING_SOON'}text-warning fw-semibold{#else}text-success{/if}">
+                                                        {item.expiryDate}
+                                                    </span>
+                                                    {#if item.daysUntilExpiry != null}
+                                                    <br><small class="text-muted">
+                                                        {#if item.daysUntilExpiry < 0} ({item.expiredDays} ngày trước)
+                                                            {#else} (còn {item.daysUntilExpiry} ngày) {/if} </small>
+                                                            {/if}
+                                                            {#else}—{/if}
+                                                </td>
+                                                <td class="text-end small">
+                                                    {#if item.sellPrice}{item.sellPrice} ₫{#else}—{/if}
+                                                </td>
+                                                <td class="text-end small fw-semibold">
+                                                    {#if item.totalValue}{item.totalValue} ₫{#else}—{/if}
+                                                </td>
+                                                <td class="text-center small text-muted">{item.lastUpdated ?: '—'}</td>
+                                                <td class="small text-muted" style="max-width:180px">
+                                                    <span title="{item.remark ?: ''}">
+                                                        {item.shortRemark}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            {/for}
+                                            {/if}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            {#if !items.isEmpty}
+                            <div class="card-footer text-muted small no-print">
+                                Hiển thị <strong>{items.size}</strong> mặt hàng
+                                {#if summary.keyword} · Từ khóa: "<em>{summary.keyword}</em>"{/if}
+                                · Cảnh báo HH trong: <strong>{summary.alertDays} ngày</strong>
+                            </div>
+                            {/if}
+                        </div>
+                        <!-- end container -->
+                    </div>
+                </main>
+            </div><!-- end .main -->
+        </div><!-- end .wrapper -->
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            // Cho phép click card để set filter rồi submit
+            function setFilter(name, value) {
+                document.getElementById(name).value = value;
+                document.getElementById('filterForm').submit();
+            }
+
+            // Highlight row khi hover (đã dùng Bootstrap table-hover)
+            // Tìm kiếm nhanh trong bảng (client-side)
+            const searchInput = document.querySelector('input[name="keyword"]');
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    const kw = this.value.toLowerCase();
+                    document.querySelectorAll('#reportTable tbody tr').forEach(tr => {
+                        tr.style.display = tr.textContent.toLowerCase().includes(kw) ? '' : 'none';
+                    });
+                });
+            }
+        </script>
+        <script src="https://unpkg.com/feather-icons"></script>
+        <script>
+            feather.replace();
+        </script>
+    </body>
+
+    </html>

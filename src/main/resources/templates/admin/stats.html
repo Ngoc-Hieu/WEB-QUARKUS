@@ -1,0 +1,408 @@
+{@java.time.LocalDate today}
+{@java.lang.Integer currentYear}
+{@java.lang.Integer currentMonth}
+{@java.util.List<quarkus.haui.dto.ProductStatsDto> productStats}
+    {@java.util.List<quarkus.haui.dto.AccountStatsDto> accountStats}
+        {@java.lang.Double monthlyRevenue}
+        {@java.util.List<java.lang.Double> yearlyRevenue}
+            {@java.lang.Long totalInvoices}
+            {@java.lang.Long totalSales}
+            <!DOCTYPE html>
+            <html lang="vi">
+
+            <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+                <title>Admin - Thống kê & Báo cáo</title>
+                <link href="/css/app.css" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+                    rel="stylesheet">
+                <link href="/dist/css/style.min.css" rel="stylesheet">
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+                <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+                <style>
+                    body {
+                        font-family: 'Inter', sans-serif;
+                        background: #f4f6fb;
+                    }
+
+                    .stat-card {
+                        border-radius: 14px;
+                        border: none;
+                        box-shadow: 0 2px 14px rgba(0, 0, 0, .08);
+                        transition: transform .15s;
+                    }
+
+                    .stat-card:hover {
+                        transform: translateY(-3px);
+                    }
+
+                    .stat-icon {
+                        width: 56px;
+                        height: 56px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 1.5rem;
+                    }
+
+                    .section-card {
+                        border-radius: 14px;
+                        border: none;
+                        box-shadow: 0 2px 14px rgba(0, 0, 0, .07);
+                        background: #fff;
+                        margin-bottom: 28px;
+                    }
+
+                    .section-header {
+                        padding: 18px 22px 12px;
+                        border-bottom: 1px solid #f0f0f0;
+                        font-weight: 700;
+                        font-size: 1rem;
+                        color: #1a3c5e;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    }
+
+                    .rank-badge {
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 50%;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-weight: 700;
+                        font-size: .8rem;
+                    }
+
+                    .rank-1 {
+                        background: #ffd700;
+                        color: #7a5800;
+                    }
+
+                    .rank-2 {
+                        background: #c0c0c0;
+                        color: #555;
+                    }
+
+                    .rank-3 {
+                        background: #cd7f32;
+                        color: #fff;
+                    }
+
+                    .rank-other {
+                        background: #e9ecef;
+                        color: #666;
+                    }
+
+                    .progress-bar-custom {
+                        height: 6px;
+                        border-radius: 3px;
+                        background: #e9ecef;
+                    }
+
+                    .progress-fill {
+                        height: 100%;
+                        border-radius: 3px;
+                        background: linear-gradient(90deg, #2d6a9f, #56b4e9);
+                    }
+
+                    .month-filter select {
+                        border-radius: 8px;
+                        border: 1px solid #dee2e6;
+                        padding: 6px 12px;
+                        font-size: .9rem;
+                    }
+
+                    .admin-header {
+                        background: linear-gradient(135deg, #1a3c5e, #2d6a9f);
+                        color: #fff;
+                        border-radius: 14px;
+                        padding: 22px 28px;
+                        margin-bottom: 26px;
+                    }
+                </style>
+            </head>
+
+            <body>
+                <div class="wrapper">
+                    {#include layout/sidebar.html /}
+                    <div class="main">
+                        
+                        <main class="content">
+                            <div class="container-fluid p-0">
+
+                                <!-- HEADER -->
+                                <div class="admin-header">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                        <div>
+                                            <span class="badge bg-warning text-dark me-2"
+                                                style="font-size:.8rem;">ADMIN</span>
+                                            <h4 class="mb-1 fw-bold">Thống kê &amp; Báo cáo</h4>
+                                            <p class="mb-0 opacity-75">Dữ liệu tháng {currentMonth}/{currentYear}</p>
+                                        </div>
+                                        <form method="GET" action="/admin/stats"
+                                            class="d-flex gap-2 align-items-center">
+                                            <select name="month" class="form-select form-select-sm"
+                                                style="width:110px;">
+                                               {#for m in months}
+                                                <option value="{m}" {#if m == currentMonth}selected{/if}>Tháng {m}
+                                                </option>
+                                                {/for}
+                                            </select>
+                                            <select name="year" class="form-select form-select-sm" style="width:100px;">
+                                                {#for y in years}
+                                                <option value="{y}" {#if y == currentYear}selected{/if}>{y}</option>
+                                                {/for}
+                                            </select>
+                                            <button type="submit" class="btn btn-light btn-sm px-3">Xem</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- SUMMARY CARDS -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-3 col-6">
+                                        <div class="stat-card card p-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                
+                                                <div>
+                                                    <div class="text-muted small">Doanh thu tháng</div>
+                                                    <div class="fw-bold fs-5 text-success">
+                                                        {monthlyRevenue.longValue()} ₫</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-3 col-6">
+                                        <div class="stat-card card p-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                
+                                                <div>
+                                                    <div class="text-muted small">Đơn bán tháng</div>
+                                                    <div class="fw-bold fs-5 text-warning">{totalSales}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <div class="stat-card card p-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                               
+                                                <div>
+                                                    <div class="text-muted small">Nhân viên hoạt động</div>
+                                                    <div class="fw-bold fs-5 text-danger">{accountStats.size()}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- BIỂU ĐỒ DOANH THU NĂM + THỐNG KÊ SẢN PHẨM -->
+                                <div class="row g-3 mb-4">
+                                    <!-- Biểu đồ năm -->
+                                    <div class="col-lg-8">
+                                        <div class="section-card p-0">
+                                            <div class="section-header">
+                                                 Biểu đồ doanh thu năm {currentYear}
+                                                
+                                            </div>
+                                            <div class="p-3">
+                                                <canvas id="yearlyChart" height="90"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Top sản phẩm mini -->
+                                    <div class="col-lg-4">
+                                        <div class="section-card p-0 h-100">
+                                            <div class="section-header">
+                                                 Top sản phẩm bán chạy
+                                                <span class="ms-auto badge bg-success">Tháng {currentMonth}</span>
+                                            </div>
+                                            <div class="p-3">
+                                                {#if productStats.empty}
+                                                <div class="text-center text-muted py-4">
+                                                    
+                                                    <div class="mt-2">Chưa có dữ liệu tháng này</div>
+                                                </div>
+                                                {#else}
+                                                {#each topProductStats}
+                                                <div class="d-flex align-items-center gap-2 mb-3">
+                                                    <span
+                                                        class="rank-badge {#if it_count == 1}rank-1{#else if it_count == 2}rank-2{#else if it_count == 3}rank-3{#else}rank-other{/if}">{it_count}</span>
+                                                    <div class="flex-grow-1 min-w-0">
+                                                        <div class="fw-semibold text-truncate"
+                                                            style="font-size:.88rem;">{it.medicineName}</div>
+                                                        <div class="text-muted" style="font-size:.78rem;">
+                                                            {it.totalQuantitySold} sản phẩm</div>
+                                                    </div>
+                                                    <div class="text-end text-nowrap">
+                                                        <div class="fw-bold text-success" style="font-size:.85rem;">
+                                                            {it.totalRevenue.longValue()}₫</div>
+                                                    </div>
+                                                </div>
+                                                {/each}
+                                                {/if}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- THỐNG KÊ SẢN PHẨM ĐẦY ĐỦ -->
+                                <div class="section-card p-0 mb-4">
+                                    <div class="section-header">
+                                         Thống kê theo sản phẩm — Tháng {currentMonth}/{currentYear}
+                                        
+                                    </div>
+                                    <div class="p-3">
+                                        {#if productStats.empty}
+                                        <div class="text-center text-muted py-5">
+                                            
+                                            <p class="mt-2">Chưa có giao dịch trong tháng {currentMonth}/{currentYear}
+                                            </p>
+                                        </div>
+                                        {#else}
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th width="50">No.</th>
+                                                        <th>Tên thuốc</th>
+                                                        <th>Mã</th>
+                                                        <th class="text-center">SL bán</th>
+                                                        <th class="text-end">Doanh thu</th>
+                                                       
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {#set maxRev = productStats.get(0).totalRevenue}
+                                                    {#each productStats}
+                                                    <tr>
+                                                        <td>
+                                                            <span
+                                                                class="rank-badge {#if it_count == 1}rank-1{#else if it_count == 2}rank-2{#else if it_count == 3}rank-3{#else}rank-other{/if}">{it_count}</span>
+                                                        </td>
+                                                        <td class="fw-semibold">{it.medicineName}</td>
+                                                        <td><span
+                                                                class="badge bg-light text-dark border">{it.medicineCode}</span>
+                                                        </td>
+                                                        <td class="text-center">{it.totalQuantitySold}</td>
+                                                        <td class="text-end fw-bold text-success">
+                                                            {it.totalRevenue.longValue()} ₫</td>
+                                                        
+                                                    </tr>
+                                                    {/each}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {/if}
+                                    </div>
+                                </div>
+
+                                <!-- THỐNG KÊ THEO TÀI KHOẢN -->
+                                <div class="section-card p-0 mb-4">
+                                    <div class="section-header">
+                                         Thống kê theo tài khoản nhân viên — Tháng {currentMonth}/{currentYear}
+                                        
+                                    </div>
+                                    <div class="p-3">
+                                        {#if accountStats.empty}
+                                        <div class="text-center text-muted py-5">
+                                           
+                                            <p class="mt-2">Chưa có dữ liệu nhân viên tháng {currentMonth}/{currentYear}
+                                            </p>
+                                        </div>
+                                        {#else}
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th width="50">No.</th>
+                                                        <th>Nhân viên</th>
+                                                        <th>Chức vụ</th>
+                                                        <th class="text-center">Hoá đơn</th>
+                                                        <th class="text-center">Đơn bán</th>
+                                                        <th class="text-end">Doanh thu</th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {#set maxAccRev = accountStats.get(0).totalRevenue}
+                                                    {#each accountStats}
+                                                    <tr>
+                                                        <td>
+                                                            <span
+                                                                class="rank-badge {#if it_count == 1}rank-1{#else if it_count == 2}rank-2{#else if it_count == 3}rank-3{#else}rank-other{/if}">{it_count}</span>
+                                                        </td>
+                                                        <td class="fw-semibold">{it.employeeName}</td>
+                                                        <td><span class="badge bg-secondary">{it.position}</span></td>
+                                                        <td class="text-center">{it.totalInvoices}</td>
+                                                        <td class="text-center">{it.totalSales}</td>
+                                                        <td class="text-end fw-bold text-primary">
+                                                            {it.totalRevenue.longValue()} ₫</td>
+                                                        
+                                                    </tr>
+                                                    {/each}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {/if}
+                                    </div>
+                                </div>
+
+                            </div><!-- /container -->
+                        </main>
+                        {#include layout/footer.html /}
+                    </div>
+                </div>
+                
+                <script src="/dist/js/app.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+                <script>
+                    // Biểu đồ doanh thu năm
+                    const yearlyData = {yearlyRevenueJson.raw};
+                    const ctx = document.getElementById('yearlyChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
+                            datasets: [{
+                                label: 'Doanh thu (₫)',
+                                data: yearlyData,
+                                backgroundColor: yearlyData.map((v, i) => i === { currentMonth } - 1
+                                    ? 'rgba(45,106,159,0.9)'
+                                    : 'rgba(45,106,159,0.35)'),
+                                borderColor: 'rgba(45,106,159,1)',
+                                borderWidth: 1,
+                                borderRadius: 6,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: ctx => ctx.parsed.y.toLocaleString('vi-VN') + ' ₫'
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : v
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    feather.replace();
+                </script>
+            </body>
+
+            </html>

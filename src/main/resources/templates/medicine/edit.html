@@ -1,0 +1,243 @@
+{@quarkus.haui.dto.MedicineDto medicineDto}
+{@java.util.Map<String , String> errors}
+    {@java.lang.String title}
+
+
+
+    <!DOCTYPE html>
+    <html lang="vi">
+
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="Responsive Admin &amp; Dashboard Template based on Bootstrap 5">
+        <meta name="author" content="AdminKit">
+        <meta name="keywords"
+            content="adminkit, bootstrap, bootstrap 5, admin, dashboard, template, responsive, css, sass, html, theme, front-end, ui kit, web">
+
+        <link rel="preconnect" href="https://fonts.gstatic.com">
+        <link rel="shortcut icon" href="/img/icons/icon-48x48.png" />
+        <link rel="canonical" href="/admin/blank" />
+
+        <title>{title ?: 'Trang quản trị'}</title>
+
+        <!-- Các file CSS (Sử dụng đường dẫn tuyệt đối từ root) -->
+        <link href="/css/app.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+        <link href="/assets/extra-libs/c3/c3.min.css" rel="stylesheet">
+        <link href="/assets/libs/chartist/dist/chartist.min.css" rel="stylesheet">
+        <link href="/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.css" rel="stylesheet" />
+        <link href="/dist/css/style.min.css" rel="stylesheet">
+        <link href="/dist/css/simplePagination.css" rel="stylesheet">
+        <link href="/scss/style.scss" rel="stylesheet">
+        <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+        <link rel="stylesheet" href="/assets/css/style.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    </head>
+
+    <body>
+        <div class="wrapper">
+
+            <!-- SIDEBAR -->
+            {#include layout/sidebar /}
+
+            <div class="main">
+
+
+                <!-- MAIN CONTENT -->
+                <main class="content">
+                    <div class="container-fluid p-0">
+                        <h2 class="page-title text-truncate text-dark font-weight-medium mb-3">
+                            Sửa thuốc
+                        </h2>
+
+
+
+                        <div class="card">
+                            <div class="card-body">
+
+                                <form action="/storekeeper/medicine/edit/save" method="post"
+                                    enctype="multipart/form-data">
+                                    <!-- Trường ẩn giữ ID thuốc để Server biết đang cập nhật bản ghi nào -->
+                                    <input type="hidden" name="medicineId" value="{medicine.medicineId}">
+
+                                    <div class="card shadow-sm">
+                                        
+                                        <div class="card-body">
+
+                                            <!-- Tên thuốc -->
+                                            <div class="mb-4">
+                                                <label class="form-label fw-bold" for="name">Tên thuốc <span
+                                                        class="text-danger">*</span></label>
+                                                <input type="text" name="name" id="name"
+                                                    class="form-control {#if errors.containsKey('name')}is-invalid{/if}"
+                                                    placeholder="Ví dụ: Panadol Extra 500mg"
+                                                    value="{medicineDto.name ?: medicine.name}">
+                                                <!-- Ưu tiên DTO nếu có lỗi validation[cite: 1] -->
+                                                {#if errors.containsKey('name')}
+                                                <div class="invalid-feedback fw-bold">{errors.get('name')}</div>
+                                                {/if}
+                                            </div>
+
+                                            <div class="row">
+                                                <!-- Mã thuốc -->
+                                                <div class="col-md-6 mb-4">
+                                                    <label class="form-label fw-bold" for="code">Mã thuốc <span
+                                                            class="text-danger">*</span></label>
+                                                    <input type="text" name="code" id="code"
+                                                        class="form-control {#if errors.containsKey('code')}is-invalid{/if}"
+                                                        value="{medicineDto.code ?: medicine.code}">
+                                                    {#if errors.containsKey('code')}
+                                                    <div class="invalid-feedback fw-bold">{errors.get('code')}</div>
+                                                    {/if}
+                                                </div>
+
+                                                <!-- Danh mục -->
+                                                <div class="col-md-6 mb-4">
+                                                    <label class="form-label fw-bold" for="categoryId">Danh mục <span
+                                                            class="text-danger">*</span></label>
+                                                    <select name="categoryId" id="categoryId"
+                                                        class="form-select {#if errors.containsKey('categoryId')}is-invalid{/if}">
+                                                        <option value="">-- Chọn danh mục --</option>
+                                                        {#for cat in categories}
+                                                        <option value="{cat.categoryId}" {#if
+                                                            medicineDto.categoryId == cat.categoryId.toString() ||
+                                                            medicine.category.categoryId == cat.categoryId}selected{/if}>
+                                                            {cat.name}
+                                                        </option>
+                                                        {/for}
+                                                    </select>
+                                                    {#if errors.containsKey('categoryId')}
+                                                    <div class="invalid-feedback fw-bold">{errors.get('categoryId')}
+                                                    </div>
+                                                    {/if}
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <!-- Dạng bào chế -->
+                                                <div class="col-md-6 mb-4">
+                                                    <label class="form-label fw-bold" for="form">Dạng bào chế *</label>
+                                                    <input type="text" name="form" id="form"
+                                                        class="form-control {#if errors.containsKey('form')}is-invalid{/if}"
+                                                        placeholder="Ví dụ: Viên nén, Siro..."
+                                                        value="{medicineDto.form ?: medicine.form}">
+                                                    {#if errors.containsKey('form')}
+                                                    <div class="invalid-feedback fw-bold">{errors.get('form')}</div>
+                                                    {/if}
+                                                </div>
+
+                                                <!-- Giá bán -->
+                                                <div class="col-md-6 mb-4">
+                                                    <label class="form-label fw-bold" for="sellPrice">Giá bán (VNĐ)
+                                                        *</label>
+                                                    <input type="number" name="sellPrice" id="sellPrice"
+                                                        class="form-control {#if errors.containsKey('sellPrice')}is-invalid{/if}"
+                                                        value="{medicineDto.sellPrice ?: medicine.sellPrice}">
+                                                    {#if errors.containsKey('sellPrice')}
+                                                    <div class="invalid-feedback fw-bold">{errors.get('sellPrice')}
+                                                    </div>
+                                                    {/if}
+                                                </div>
+                                            </div>
+
+                                            <div class="row align-items-center">
+                                                <!-- Nhà sản xuất -->
+                                                <div class="col-md-6 mb-4">
+                                                    <label class="form-label fw-bold">Nhà sản xuất</label>
+                                                    <input type="text" name="producer" class="form-control"
+                                                        placeholder="Ví dụ: DHG Pharma"
+                                                        value="{medicineDto.producer ?: medicine.producer}">
+                                                </div>
+
+                                                <!-- Hạn sử dụng -->
+                                                <div class="col-md-6 mb-4">
+                                                    <label class="form-label fw-bold" for="expiryDate">Hạn sử dụng
+                                                        *</label>
+                                                    <input type="date" name="expiryDate" id="expiryDate"
+                                                        class="form-control {#if errors.containsKey('expiryDate')}is-invalid{/if}"
+                                                        value="{medicineDto.expiryDate ?: medicine.expiryDate}">
+                                                    {#if errors.containsKey('expiryDate')}
+                                                    <div class="invalid-feedback fw-bold">{errors.get('expiryDate')}
+                                                    </div>
+                                                    {/if}
+                                                </div>
+                                            </div>
+
+                                            <div class="row align-items-center">
+                                                <!-- Trạng thái -->
+                                                <div class="col-md-6 mb-4">
+                                                    <div class="form-check form-switch fs-5 pt-3">
+                                                        <input class="form-check-input" type="checkbox" id="status"
+                                                            name="status" value="true" {#if medicineDto.status ||
+                                                            medicine.status}checked{/if}>
+                                                        <label class="form-check-label ms-2" for="status"
+                                                            style="font-size: 0.9rem;">Đang kinh doanh</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Hình ảnh -->
+                                            <div class="mb-4">
+                                                <label class="form-label fw-bold">Hình ảnh sản phẩm</label>
+                                                <div class="d-flex align-items-start gap-3 mt-2">
+                                                    {#if medicine.image}
+                                                    <div class="text-center">
+                                                        <!-- Hiển thị ảnh cũ từ folder UploadFiles[cite: 2] -->
+                                                        <img src="/UploadFiles/medicine/{medicine.image}"
+                                                            class="img-thumbnail"
+                                                            style="width: 100px; height: 100px; object-fit: cover;">
+                                                        <div class="small text-muted mt-1">Ảnh hiện tại</div>
+                                                    </div>
+                                                    {/if}
+                                                    <div class="flex-grow-1">
+                                                        <input type="file" name="imageFile"
+                                                            class="form-control {#if errors.containsKey('imageFile')}is-invalid{/if}"
+                                                            accept="image/*">
+                                                        <div class="form-text mt-2">Định dạng hỗ trợ: JPG, PNG, GIF. Để
+                                                            trống nếu không muốn thay đổi ảnh.</div>
+                                                        {#if errors.containsKey('imageFile')}
+                                                        <div class="invalid-feedback fw-bold">{errors.get('imageFile')}
+                                                        </div>
+                                                        {/if}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <hr>
+
+                                            <!-- Nút điều hướng -->
+                                            <div class="mt-4">
+                                                <a href="/storekeeper/medicine" class="btn btn-secondary">
+                                                    <i class="align-middle me-1" data-feather="arrow-left"></i> Quay lại
+                                                </a>
+                                                <button type="submit" class="btn btn-primary ms-2">
+                                                    <i class="align-middle me-1" data-feather="save"></i> Cập nhật thông
+                                                    tin thuốc
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- FOOTER -->
+                {#include layout/footer /}
+            </div>
+        </div>
+
+        <!-- CÁC FILE SCRIPT -->
+        <script src="/js/app.js"></script>
+        <script src="/assets/extra-libs/c3/d3.min.js"></script>
+        <script src="/assets/extra-libs/c3/c3.min.js"></script>
+        <script src="/assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js"></script>
+        <script src="/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.min.js"></script>
+        <script src="/assets/extra-libs/jvector/jquery-jvectormap-world-mill-en.js"></script>
+        <script src="/dist/js/pages/dashboards/dashboard1.min.js"></script>
+    </body>
+
+    </html>

@@ -1,0 +1,348 @@
+{@java.time.LocalDate today}
+{@java.lang.Integer alertDays}
+{@java.util.List<quarkus.haui.dto.PharmacistAlertItem> expiringItems}
+{@java.util.List<quarkus.haui.dto.PharmacistAlertItem> expiredItems}
+{@java.util.List<quarkus.haui.model.Relationship.Inventory> lowStockInventory}
+{@java.lang.Integer expiringCount}
+{@java.lang.Integer expiredCount}
+{@java.lang.Integer lowStockCount}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Dược sĩ - Cảnh báo hệ thống</title>
+    <link href="/css/app.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="/dist/css/style.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <style>
+        .alert-section {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+        }
+
+        .alert-section .section-header {
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: .6;
+            }
+        }
+
+        .days-badge {
+            font-size: .75rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .no-alerts-box {
+            text-align: center;
+            padding: 30px;
+            color: #28a745;
+        }
+
+        .no-alerts-box .icon {
+            font-size: 3rem;
+        }
+
+        .filter-bar {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        {#include layout/sidebar /}
+        <div class="main">
+            <main class="content">
+                <div class="container-fluid p-0">
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="mb-0"> Trung tâm cảnh báo</h2>
+                        <a href="/pharmacist" class="btn btn-sm btn-outline-secondary">← Trang chủ</a>
+                    </div>
+
+                    <!-- Tổng quan cảnh báo -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card border-0 text-center py-3"
+                                style="background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border-radius:12px">
+                                <div style="font-size:2.5rem"></div>
+                                <div class="fs-2 fw-bold">{expiredCount}</div>
+                                <div class="opacity-75">Thuốc đã hết hạn</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 text-center py-3"
+                                style="background:linear-gradient(135deg,#e67e22,#f39c12);color:#fff;border-radius:12px">
+                                <div style="font-size:2.5rem"></div>
+                                <div class="fs-2 fw-bold">{expiringCount}</div>
+                                <div class="opacity-75">Sắp hết hạn ({alertDays} ngày)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 text-center py-3"
+                                style="background:linear-gradient(135deg,#1a3c5e,#2d6a9f);color:#fff;border-radius:12px">
+                                <div style="font-size:2.5rem"></div>
+                                <div class="fs-2 fw-bold">{lowStockCount}</div>
+                                <div class="opacity-75">Tồn kho thấp</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bộ lọc ngày cảnh báo -->
+                    <div class="filter-bar d-flex align-items-center gap-3 flex-wrap">
+                        <span class="fw-bold text-muted">Cảnh báo hết hạn trước:</span>
+                        <a href="/pharmacist/alerts?days=7"
+                            class="btn btn-sm {#if alertDays == 7}btn-danger{#else}btn-outline-danger{/if}">7 ngày</a>
+                        <a href="/pharmacist/alerts?days=14"
+                            class="btn btn-sm {#if alertDays == 14}btn-warning{#else}btn-outline-warning{/if}">14
+                            ngày</a>
+                        <a href="/pharmacist/alerts?days=30"
+                            class="btn btn-sm {#if alertDays == 30}btn-primary{#else}btn-outline-primary{/if}">30
+                            ngày</a>
+                        <a href="/pharmacist/alerts?days=60"
+                            class="btn btn-sm {#if alertDays == 60}btn-secondary{#else}btn-outline-secondary{/if}">60
+                            ngày</a>
+                        <small class="text-muted ms-auto">Hôm nay: {today.format('dd/MM/yyyy')}</small>
+                    </div>
+
+                    <!-- PHẦN 1: Thuốc đã hết hạn -->
+                    <div class="alert-section mb-4">
+                        <div class="section-header" style="background:#e74c3c;color:#fff">
+                            <span class="pulse-dot" style="background:#fff"></span>
+                             Thuốc đã hết hạn
+                            <span class="badge bg-light text-danger ms-2">{expiredCount}</span>
+                        </div>
+                        {#if expiredItems.isEmpty()}
+                        <div class="no-alerts-box bg-white">
+                            <div class="icon"></div>
+                            <div class="mt-2">Không có thuốc nào đã hết hạn</div>
+                        </div>
+                        {#else}
+                        <div class="table-responsive bg-white">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead style="background:#fdecea">
+                                    <tr>
+                                        <th class="text-center">No.</th>
+                                        <th>Tên thuốc</th>
+                                        <th>Mã thuốc</th>
+                                        <th>Nhà sản xuất</th>
+                                        <th class="text-center">Hạn dùng</th>
+                                        <th class="text-center">Quá hạn</th>
+                                        <th class="text-center">Tồn kho</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {#for item in expiredItems}
+                                    <tr style="background:#fff5f5">
+                                        <td class="text-center text-muted">{item_count}</td>
+                                        <td class="fw-bold text-danger">{item.medicine.name}</td>
+                                        <td><code>{item.medicine.code}</code></td>
+                                        <td class="small text-muted">{item.medicine.producer}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-danger days-badge">
+                                                {item.medicine.expiryDate.format('dd/MM/yyyy')}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-dark days-badge">{item.daysExpired} ngày</span>
+                                        </td>
+                                        <td class="text-center fw-bold">
+                                            {#if item.inventory}
+                                            <span
+                                                class="{#if item.inventory.quantity > 0}text-danger{#else}text-muted{/if}">
+                                                {item.inventory.quantity}
+                                            </span>
+                                            {#else}
+                                            <span class="text-muted">—</span>
+                                            {/if}
+                                        </td>
+                                        <td class="text-center">
+                                            {#if item.inventory}
+                                            <a href="/pharmacist/inventory/edit?inventoryId={item.inventory.inventoryId}"
+                                                class="btn btn-outline-danger btn-sm">Xử lý tồn kho</a>
+                                            {/if}
+                                        </td>
+                                    </tr>
+                                    {/for}
+                                </tbody>
+                            </table>
+                        </div>
+                        {/if}
+                    </div>
+
+                    <!-- PHẦN 2: Thuốc sắp hết hạn -->
+                    <div class="alert-section mb-4">
+                        <div class="section-header" style="background:#f39c12;color:#fff">
+                            <span class="pulse-dot" style="background:#fff"></span>
+                             Thuốc sắp hết hạn (trong {alertDays} ngày tới)
+                            <span class="badge bg-light text-warning ms-2">{expiringCount}</span>
+                        </div>
+                        {#if expiringItems.isEmpty()}
+                        <div class="no-alerts-box bg-white">
+                            <div class="icon"></div>
+                            <div class="mt-2">Không có thuốc nào sắp hết hạn trong {alertDays} ngày tới</div>
+                        </div>
+                        {#else}
+                        <div class="table-responsive bg-white">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead style="background:#fff3cd">
+                                    <tr>
+                                        <th class="text-center">No.</th>
+                                        <th>Tên thuốc</th>
+                                        <th>Mã thuốc</th>
+                                        <th>Nhà sản xuất</th>
+                                        <th class="text-center">Hạn dùng</th>
+                                        <th class="text-center">Còn lại</th>
+                                        <th class="text-center">Tồn kho</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {#for item in expiringItems}
+                                    <tr style="background:#fffdf0">
+                                        <td class="text-center text-muted">{item_count}</td>
+                                        <td class="fw-bold text-warning">{item.medicine.name}</td>
+                                        <td><code>{item.medicine.code}</code></td>
+                                        <td class="small text-muted">{item.medicine.producer}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-warning text-dark days-badge">
+                                                {item.medicine.expiryDate.format('dd/MM/yyyy')}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span
+                                                class="badge {#if item.daysLeft <= 7}bg-danger{#else}bg-warning text-dark{/if} days-badge">
+                                                {item.daysLeft} ngày
+                                            </span>
+                                        </td>
+                                        <td class="text-center fw-bold">
+                                            {#if item.inventory}
+                                            {item.inventory.quantity}
+                                            {#else}
+                                            <span class="text-muted">—</span>
+                                            {/if}
+                                        </td>
+                                        <td class="text-center">
+                                            {#if item.inventory}
+                                            <a href="/pharmacist/inventory/edit?inventoryId={item.inventory.inventoryId}"
+                                                class="btn btn-outline-warning btn-sm">Xử lý kho</a>
+                                            {/if}
+                                        </td>
+                                    </tr>
+                                    {/for}
+                                </tbody>
+                            </table>
+                        </div>
+                        {/if}
+                    </div>
+
+                    <!-- PHẦN 3: Tồn kho thấp -->
+                    <div class="alert-section mb-4">
+                        <div class="section-header" style="background:#2d6a9f;color:#fff">
+                            <span class="pulse-dot" style="background:#fff"></span>
+                            Tồn kho thấp dưới ngưỡng tối thiểu
+                            <span class="badge bg-light text-primary ms-2">{lowStockCount}</span>
+                        </div>
+                        {#if lowStockInventory.isEmpty()}
+                        <div class="no-alerts-box bg-white">
+                            <div class="icon"></div>
+                            <div class="mt-2">Tất cả tồn kho đang ổn định</div>
+                        </div>
+                        {#else}
+                        <div class="table-responsive bg-white">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead style="background:#e8f4f8">
+                                    <tr>
+                                        <th class="text-center">No.</th>
+                                        <th>Tên thuốc</th>
+                                        <th>Mã thuốc</th>
+                                        <th class="text-center">Tồn kho hiện tại</th>
+                                        <th class="text-center">Ngưỡng tối thiểu</th>
+                                        <th class="text-center">Thiếu hụt</th>
+                                        <th class="text-center">Cập nhật lần cuối</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {#for inv in lowStockInventory}
+                                    <tr style="background:#f0f8ff">
+                                        <td class="text-center text-muted">{inv_count}</td>
+                                        <td class="fw-bold">{inv.medicine.name}</td>
+                                        <td><code>{inv.medicine.code}</code></td>
+                                        <td class="text-center">
+                                            <span class="badge bg-danger">{inv.quantity}</span>
+                                        </td>
+                                        <td class="text-center text-muted">{inv.minThreshold}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-secondary">-{inv.minThreshold - inv.quantity}</span>
+                                        </td>
+                                        <td class="text-center small text-muted">
+                                            {#if inv.lastUpdated}
+                                            {inv.lastUpdated.format('dd/MM/yyyy')}
+                                            {#else}
+                                            —
+                                            {/if}
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="/pharmacist/inventory/edit?inventoryId={inv.inventoryId}"
+                                                class="btn btn-outline-primary btn-sm"> Cập nhật</a>
+                                        </td>
+                                    </tr>
+                                    {/for}
+                                </tbody>
+                            </table>
+                        </div>
+                        {/if}
+                    </div>
+
+                    <!-- Footer navigation -->
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="/pharmacist" class="btn btn-outline-secondary btn-sm">Trang chủ dược sĩ</a>
+                        <a href="/pharmacist/medicines" class="btn btn-outline-primary btn-sm"> Xem danh sách
+                            thuốc</a>
+                        <a href="/pharmacist/inventory" class="btn btn-outline-warning btn-sm"> Quản lý tồn kho</a>
+                    </div>
+
+                </div>
+            </main>
+            {#include layout/footer /}
+        </div>
+    </div>
+    <script src="/js/app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

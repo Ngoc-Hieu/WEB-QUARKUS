@@ -1,0 +1,187 @@
+<nav id="sidebar" class="sidebar js-sidebar">
+    <div class="sidebar-content js-simplebar">
+
+        <!-- Brand -->
+        <a href="/dashboard" class="sidebar-brand">
+            <span class="align-middle"> HAUI Pharmacy</span>
+        </a>
+
+        <!-- Thông tin người dùng -->
+        <div class="sidebar-user px-3 pb-2">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                    style="width:36px;height:36px;font-size:1rem;flex-shrink:0">👤</div>
+                <div class="overflow-hidden">
+                    <div class="text-white small fw-semibold text-truncate">{security.username}</div>
+                    <span class="badge {security.roleBadgeClass} small">{security.role}</span>
+                </div>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+
+            <!-- ═══════════════════════════════════════
+                 ADMIN (Quản lý) – Toàn quyền hệ thống
+                 ═══════════════════════════════════════ -->
+            {#if security.isAdmin}
+            <li class="sidebar-header"> Quản trị hệ thống</li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/admin/stats">
+                    <i class="align-middle" data-feather="bar-chart-2"></i>
+                    <span class="align-middle">Thống kê &amp; Báo cáo</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/admin/accounts">
+                    <i class="align-middle" data-feather="users"></i>
+                    <span class="align-middle">Quản lý tài khoản</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/admin/roles">
+                    <i class="align-middle" data-feather="shield"></i>
+                    <span class="align-middle">Quản lý vai trò</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/admin/category">
+                    <i class="align-middle" data-feather="list"></i>
+                    <span class="align-middle">Danh mục thuốc</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/admin/supplier">
+                    <i class="align-middle" data-feather="truck"></i>
+                    <span class="align-middle">Nhà cung cấp</span>
+                </a>
+            </li>
+
+            <li class="sidebar-header"> Kho hàng (Admin)</li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/medicine">
+                    <i class="align-middle" data-feather="package"></i>
+                    <span class="align-middle">Nhập hàng (Phiếu nhập)</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/inventory">
+                    <i class="align-middle" data-feather="archive"></i>
+                    <span class="align-middle">Kiểm tra tồn kho</span>
+                </a>
+            </li>
+
+            <li class="sidebar-header"> Bán hàng (Admin)</li>
+            <!-- <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist/dashboard">
+                    <i class="align-middle" data-feather="home"></i>
+                    <span class="align-middle">Dashboard bán hàng</span>
+                </a>
+            </li> -->
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist/sales/create">
+                    <i class="align-middle" data-feather="shopping-cart"></i>
+                    <span class="align-middle">Tạo hóa đơn bán hàng</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist/sales">
+                    <i class="align-middle" data-feather="file-text"></i>
+                    <span class="align-middle">Tra cứu hóa đơn</span>
+                </a>
+            </li>
+            {/if}
+
+            <!-- ═══════════════════════════════════════
+                 PHARMACIST (Nhân viên bán hàng)
+                 ═══════════════════════════════════════ -->
+            {#if security.isPharmacist}
+            <li class="sidebar-header"> Bán hàng</li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist">
+                    <i class="align-middle" data-feather="home"></i>
+                    <span class="align-middle">Trang chủ</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist/sales/create">
+                    <i class="align-middle" data-feather="shopping-cart"></i>
+                    <span class="align-middle">Bán hàng (Tạo hóa đơn)</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist/sales">
+                    <i class="align-middle" data-feather="file-text"></i>
+                    <span class="align-middle">Tra cứu hóa đơn</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/pharmacist/medicines">
+                    <i class="align-middle" data-feather="list"></i>
+                    <span class="align-middle">Xem danh sách thuốc</span>
+                </a>
+            </li>
+
+
+
+            {/if}
+
+            <!-- ═══════════════════════════════════════
+                 STOREKEEPER (Nhân viên kho)
+                 ═══════════════════════════════════════ -->
+            {#if security.isStorekeeper}
+
+            <li class="sidebar-header">Báo cáo kho</li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/report">
+                    <i class="align-middle" data-feather="bar-chart-2"></i>
+                    <span class="align-middle">Báo cáo tồn kho</span>
+                </a>
+            </li>
+
+            
+            <li class="sidebar-header"> Quản lý kho</li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/inventory">
+                    <i class="align-middle" data-feather="archive"></i>
+                    <span class="align-middle">Kiểm tra tồn kho</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/medicine">
+                    <i class="align-middle" data-feather="package"></i>
+                    <span class="align-middle">Nhập hàng (Phiếu nhập)</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/stock-check">
+                    <i class="align-middle" data-feather="check-square"></i>
+                    <span class="align-middle">Kiểm kê kho định kỳ</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/storekeeper/alerts">
+                    <i class="align-middle" data-feather="alert-triangle"></i>
+                    <span class="align-middle">Cảnh báo thuốc hết hạn</span>
+                </a>
+            </li>
+
+
+            {/if}
+
+            <!-- ═══════════════════════════════════════
+                 Tất cả vai trò
+                 ═══════════════════════════════════════ -->
+            <li class="sidebar-header"> Tài khoản</li>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="/logout">
+                    <i class="align-middle" data-feather="log-out"></i>
+                    <span class="align-middle">Đăng xuất</span>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</nav>

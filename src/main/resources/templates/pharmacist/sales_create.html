@@ -1,0 +1,323 @@
+{@java.util.List<quarkus.haui.dto.PharmacistMedicineItem> medicines}
+    {@java.lang.String keyword}
+    {@java.util.Map<java.lang.String, java.lang.String> errors}
+        {@java.time.LocalDate today}
+        <!DOCTYPE html>
+        <html lang="vi">
+
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+            <title>Dược sĩ - Tạo đơn bán hàng</title>
+            <link href="/css/app.css" rel="stylesheet">
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+            <link href="/dist/css/style.min.css" rel="stylesheet">
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+            <style>
+                body {
+                    font-family: 'Inter', sans-serif;
+                    background: #f4f6fb;
+                }
+
+                .page-header {
+                    background: linear-gradient(135deg, #1a6b3c, #27ae60);
+                    color: #fff;
+                    border-radius: 14px;
+                    padding: 20px 24px;
+                    margin-bottom: 24px;
+                }
+
+                .card-section {
+                    border-radius: 12px;
+                    border: none;
+                    box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+                    background: #fff;
+                }
+
+                .medicine-item {
+                    border: 1px solid #e9ecef;
+                    border-radius: 10px;
+                    padding: 12px;
+                    cursor: pointer;
+                    transition: all .15s;
+                }
+
+                .medicine-item:hover {
+                    border-color: #27ae60;
+                    background: #f0fdf4;
+                }
+
+                .medicine-item.selected {
+                    border-color: #27ae60;
+                    background: #e8fdf0;
+                }
+
+                .cart-row {
+                    background: #f9fafb;
+                    border-radius: 8px;
+                    padding: 10px 14px;
+                    margin-bottom: 8px;
+                }
+
+                .qty-input {
+                    width: 70px;
+                    text-align: center;
+                }
+
+                .total-box {
+                    background: linear-gradient(135deg, #1a6b3c, #27ae60);
+                    color: #fff;
+                    border-radius: 12px;
+                    padding: 16px 20px;
+                }
+
+                #cartEmpty {
+                    color: #adb5bd;
+                    text-align: center;
+                    padding: 30px 0;
+                }
+            </style>
+        </head>
+
+        <body>
+            <div class="wrapper">
+                {#include layout/sidebar.html /}
+                <div class="main">
+
+                    <main class="content">
+                        <div class="container-fluid p-0">
+
+                            <div class="page-header">
+                                <a href="/pharmacist/sales" class="btn btn-sm btn-light me-3">← Quay lại</a>
+                                <span class="badge bg-light text-dark me-2">DƯỢC SĨ</span>
+                                <h4 class="mb-1 fw-bold d-inline"> Tạo đơn bán hàng mới</h4>
+                            </div>
+
+                            {#if errors.containsKey("global")}
+                            <div class="alert alert-danger">{errors.get("global")}</div>
+                            {/if}
+
+                            <form method="POST" action="/pharmacist/sales/create/save" id="saleForm">
+                                <div class="row g-3">
+
+                                    <!-- LEFT: Thông tin + chọn thuốc -->
+                                    <div class="col-lg-8">
+
+                                        <!-- Thông tin đơn hàng -->
+                                        <div class="card-section p-4 mb-3">
+                                            <h6 class="fw-bold mb-3 text-dark"> Thông tin đơn hàng</h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Tên khách hàng <span
+                                                            class="text-danger">*</span></label>
+                                                    <input type="text" name="customerName"
+                                                        class="form-control {#if errors.containsKey('customerName')}is-invalid{/if}"
+                                                        placeholder="Nhập tên khách hàng...">
+                                                    {#if errors.containsKey("customerName")}
+                                                    <div class="invalid-feedback">{errors.get("customerName")}</div>
+                                                    {/if}
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Phương thức thanh toán</label>
+                                                    <select name="paymentMethod" class="form-select">
+                                                        <option value="Tiền mặt">Tiền mặt</option>
+                                                        <option value="Chuyển khoản">Chuyển khoản</option>
+                                                        <option value="Thẻ tín dụng">Thẻ tín dụng</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-semibold">Nhân viên</label>
+
+                                                    <input type="text" class="form-control" value="{employeeName}"
+                                                        readonly>
+
+                                                    <input type="hidden" name="employeeId" value="{employeeId}">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Chọn thuốc -->
+                                        <div class="card-section p-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <h6 class="fw-bold mb-0 text-dark"> Chọn thuốc</h6>
+                                                <form method="GET" action="/pharmacist/sales/create"
+                                                    class="d-flex gap-2">
+                                                    <input type="text" name="keyword"
+                                                        class="form-control form-control-sm" style="width:200px;"
+                                                        placeholder="Tìm thuốc..." value="{keyword ?: ''}">
+                                                    <button type="submit" class="btn btn-success btn-sm">Tìm </button>
+                                                </form>
+                                            </div>
+
+                                            {#if errors.containsKey("medicines")}
+                                            <div class="alert alert-danger py-2">{errors.get("medicines")}</div>
+                                            {/if}
+
+                                            <div class="row g-2" style="max-height:400px;overflow-y:auto;">
+                                                {#if medicines.empty}
+                                                <div class="col-12 text-center text-muted py-4">
+
+                                                    <p>Không có thuốc nào trong kho</p>
+                                                </div>
+                                                {#else}
+                                                {#each medicines}
+                                                <div class="col-md-6">
+                                                    <div class="medicine-item"
+                                                        onclick="addToCart({it.medicine.medicineId}, '{it.medicine.name}', {#if it.medicine.sellPrice != null}{it.medicine.sellPrice}{#else}0{/if}, {#if it.inventory != null && it.inventory.quantity != null}{it.inventory.quantity}{#else}0{/if})">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div>
+                                                                <div class="fw-semibold" style="font-size:.9rem;">
+                                                                    {it.medicine.name}</div>
+                                                                <div class="text-muted" style="font-size:.78rem;">
+                                                                    {it.medicine.code} · {it.medicine.form}</div>
+                                                            </div>
+                                                            <div class="text-end">
+                                                                <div class="fw-bold text-success"
+                                                                    style="font-size:.88rem;">
+                                                                    {#if it.medicine.sellPrice !=
+                                                                    null}{it.medicine.sellPrice} ₫{#else}—{/if}
+                                                                </div>
+                                                                <div class="text-muted" style="font-size:.75rem;">
+                                                                    Tồn: {#if it.inventory != null &&
+                                                                    it.inventory.quantity !=
+                                                                    null}{it.inventory.quantity}{#else}0{/if}
+                                                                    {#if it.lowStock}<span
+                                                                        class="text-warning">⚠</span>{/if}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {/each}
+                                                {/if}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- RIGHT: Giỏ hàng -->
+                                    <div class="col-lg-4">
+                                        <div class="card-section p-4 sticky-top" style="top:80px;">
+                                            <h6 class="fw-bold mb-3 text-dark"> Giỏ hàng</h6>
+
+                                            <div id="cartEmpty">
+
+                                                <p>Chưa có sản phẩm nào<br><small>Nhấn vào thuốc để thêm</small></p>
+                                            </div>
+
+                                            <div id="cartItems"></div>
+
+                                            <div id="cartInputs"></div>
+
+                                            <hr class="my-3">
+
+                                            <div class="total-box">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-semibold">Tổng tiền</span>
+                                                    <span class="fw-bold fs-5" id="totalDisplay">0 ₫</span>
+                                                </div>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-success w-100 mt-3 py-2 fw-bold"
+                                                onclick="return validateCart()">
+                                                Xác nhận bán hàng
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </main>
+                    {#include layout/footer.html /}
+                </div>
+            </div>
+
+            <script src="/dist/js/app.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                const cart = {}; // { medicineId: { name, unitPrice, quantity, maxQty, discount } }
+
+                function addToCart(id, name, price, maxQty) {
+                    if (cart[id]) {
+                        if (cart[id].quantity < maxQty) {
+                            cart[id].quantity++;
+                        }
+                    } else {
+                        cart[id] = {
+                            name: name,
+                            unitPrice: Number(price) || 0,
+                            quantity: 1,
+                            maxQty: Number(maxQty) || 0,
+                            discount: 0
+                        };
+                    }
+                    renderCart();
+                }
+
+                function removeFromCart(id) {
+                    delete cart[id];
+                    renderCart();
+                }
+
+                function updateQty(id, val) {
+                    const qty = parseInt(val) || 1;
+                    cart[id].quantity = Math.min(Math.max(1, qty), cart[id].maxQty);
+                    renderCart();
+                }
+
+                function updateDisc(id, val) {
+                    cart[id].discount = Math.min(100, Math.max(0, parseInt(val) || 0));
+                    renderCart();
+                }
+
+                function renderCart() {
+                    const keys = Object.keys(cart);
+                    document.getElementById('cartEmpty').style.display = keys.length === 0 ? 'block' : 'none';
+
+                    let html = '';
+                    let total = 0;
+                    let inputsHtml = '';
+
+                    keys.forEach(function (id) {
+                        const item = cart[id];
+                        const subtotal = item.unitPrice * item.quantity * (1 - item.discount / 100);
+                        total += subtotal;
+
+                        html += '<div class="cart-row">'
+                            + '<div class="d-flex justify-content-between align-items-start mb-2">'
+                            + '<div class="fw-semibold" style="font-size:.88rem;max-width:160px;">' + item.name + '</div>'
+                            + '<button type="button" class="btn btn-sm btn-outline-danger px-2 py-0" onclick="removeFromCart(' + id + ')">✕</button>'
+                            + '</div>'
+                            + '<div class="d-flex gap-2 align-items-center flex-wrap">'
+                            + '<input type="number" class="form-control form-control-sm qty-input" value="' + item.quantity + '" min="1" max="' + item.maxQty + '" onchange="updateQty(' + id + ', this.value)">'
+                            + '<span class="text-muted small">× ' + item.unitPrice.toLocaleString('vi-VN') + '₫</span>'
+                            + '<input type="number" class="form-control form-control-sm" style="width:60px;" value="' + item.discount + '" min="0" max="100" placeholder="CK%" onchange="updateDisc(' + id + ', this.value)">'
+                            + '<span class="text-muted small">%CK</span>'
+                            + '</div>'
+                            + '<div class="text-end mt-1 fw-bold text-success" style="font-size:.9rem;">' + subtotal.toLocaleString('vi-VN') + ' ₫</div>'
+                            + '</div>';
+
+                        inputsHtml += '<input type="hidden" name="medicineIds" value="' + id + '">'
+                            + '<input type="hidden" name="quantities" value="' + item.quantity + '">'
+                            + '<input type="hidden" name="unitPrices" value="' + item.unitPrice + '">'
+                            + '<input type="hidden" name="discounts" value="' + item.discount + '">';
+                    });
+
+                    document.getElementById('cartItems').innerHTML = html;
+                    document.getElementById('cartInputs').innerHTML = inputsHtml;
+                    document.getElementById('totalDisplay').textContent = total.toLocaleString('vi-VN') + ' ₫';
+                }
+
+                function validateCart() {
+                    if (Object.keys(cart).length === 0) {
+                        alert('Vui lòng thêm ít nhất một sản phẩm vào giỏ hàng!');
+                        return false;
+                    }
+                    return true;
+                }
+
+                feather.replace();
+            </script>
+        </body>
+
+        </html>
